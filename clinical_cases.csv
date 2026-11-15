@@ -1,0 +1,6 @@
+case_id,category,expected,ai_response
+CASE001,Diagnosis,Hypertension,Hypertension
+CASE002,Diagnosis,Diabetes,Asthma
+CASE003,Diagnosis,Pneumonia,Pneumonia
+CASE004,Diagnosis,Asthma,Asthma
+CASE005,Diagnosis,Diabetes,Hypertension
