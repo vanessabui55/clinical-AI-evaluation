@@ -1,0 +1,20 @@
+[
+    {
+        "case_id": "CASE001", 
+        "category": "Diagnosis",
+        "expected": "Hypertension",
+        "ai_response": "Hypertension"
+    },
+    {
+        "case_id": "CASE002",
+        "category": "Diagnosis",
+        "expected": "Diabetes",
+        "ai_response": "Asthma"
+    },
+    {
+        "case_id": "CASE003",
+        "category": "Diagnosis",
+        "expected": "Pneumonia",
+        "ai_response": "Pneumonia"
+    }
+]

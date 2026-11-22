@@ -751,6 +751,24 @@ For example:
 
 Include a mix of correct and incorrect responses. For now, make the expected answers short and unambiguous so that exact-match comparison is meaningful. These are fictional classification and extraction examples, not clinical decision-making or treatment recommendations.
 
+## Task 2b. Add 20 "near-miss" cases to increase difficulty
+
+Recommended time: 30–45 minutes
+
+Once your 30-case dataset works with `analyze_cases.py`, expand it further to 50 rows by adding 20 more cases (CASE031–CASE050) designed to be harder to evaluate. Instead of simply correct vs. clearly wrong, include **near-miss responses** — cases where the `ai_response` means basically the same thing as `expected`, but isn't an identical string match. For example:
+
+| Type of near-miss | Expected | AI response |
+|---|---|---|
+| Capitalization | Hypertension | hypertension |
+| Abbreviation vs. full term | No known allergies | NKDA |
+| Missing/extra detail | Metformin 500mg | Metformin |
+| Synonym, same meaning | Myocardial Infarction | Heart attack |
+| Unit/format difference | 2 weeks | 14 days |
+
+Keep a few fully correct and fully incorrect rows mixed in too, so your dataset isn't *only* near-misses.
+
+Rerun `analyze_cases.py` after adding these. You should see your overall accuracy drop compared to your 30-case version, since exact-match comparison marks every near-miss as incorrect — even though a human reviewer might consider many of them "basically right." This is intentional: it previews a key idea from Week 3, where you'll learn evaluation approaches that handle near-misses more gracefully than plain exact-match.
+
 To practice JSON, create example_case.json:
 
 <table>
@@ -814,11 +832,36 @@ A later SQL query against an evaluation table might look like this:
 
 This asks a database to return the cases marked incorrect. The example assumes you have a table named evaluation_results containing a correct field.
 
-## Task 3. Analyze your 30 cases
+## Task 3. Analyze all 50 cases
 
-Recommended time: 90 minutes
+Recommended time: 90–120 minutes
 
-Update analyze_cases.py to calculate accuracy for each category. Add:
+Your dataset now has two layers of difficulty: the original 30 cases (clear correct/incorrect answers) and 20 near-miss cases (CASE031–CASE050) where the AI's answer means the same thing as expected but isn't an identical string. Work through the following steps in order, adding each piece to `analyze_cases.py`.
+
+### Step A — Confirm overall exact-match accuracy on all 50 cases
+
+You already wrote this logic in Week 2, Step 4. Just confirm it still runs correctly now that your CSV has grown to 50 rows:
+
+<table>
+<colgroup>
+<col style="width: 100%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><p>df["correct"] = (</p>
+<p>df["expected"] == df["ai_response"]</p>
+<p>)</p>
+<p>accuracy = df["correct"].mean() * 100</p>
+<p>print("Overall accuracy:", round(accuracy, 2), "%")</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+Compare this number to the accuracy you got with just 30 cases. It should be noticeably lower now — that drop is coming almost entirely from the 20 near-miss cases, since exact string matching treats "basically right" answers the same as fully wrong ones.
+
+### Step B — Calculate accuracy by category
 
 <table>
 <colgroup>
@@ -836,7 +879,64 @@ Update analyze_cases.py to calculate accuracy for each category. Add:
 </tbody>
 </table>
 
-You should now see the percentage of correct responses for each category. This begins to answer a more meaningful evaluation question: Does the AI perform worse on certain clinical information extraction tasks than others?
+This answers: does the AI perform worse on certain clinical information extraction tasks than others? Since the near-miss cases are spread across categories, you should see accuracy drop in more than one category, not just one.
+
+### Step C — Inspect the incorrect cases side by side
+
+Rather than just seeing a percentage, look directly at *which* rows failed and *why*. Add:
+
+<table>
+<colgroup>
+<col style="width: 100%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><p>incorrect_cases = df[df["correct"] == False][</p>
+<p>["case_id", "category", "expected", "ai_response"]</p>
+<p>]</p>
+<p>print(incorrect_cases.to_string(index=False))</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+Read through the printed list. You should notice the incorrect rows fall into two different kinds of failure:
+
+1. **Genuinely wrong answers** — e.g. expected `Diabetes`, AI said `Asthma`. The AI extracted the wrong information entirely.
+2. **Near-misses** — e.g. expected `Hypertension`, AI said `hypertension`, or expected `2 weeks`, AI said `14 days`. The AI's answer is arguably correct, but doesn't match the exact text.
+
+This distinction matters: lumping both failure types into one accuracy number hides what's actually going wrong.
+
+### Step D — Test a looser, case-insensitive match
+
+As a first, small improvement, try comparing the text after normalizing case and whitespace, instead of requiring an exact character-for-character match:
+
+<table>
+<colgroup>
+<col style="width: 100%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><p>df["correct_normalized"] = (</p>
+<p>df["expected"].str.strip().str.lower()</p>
+<p>== df["ai_response"].str.strip().str.lower()</p>
+<p>)</p>
+<p>normalized_accuracy = df["correct_normalized"].mean() * 100</p>
+<p>print("Case-insensitive accuracy:", round(normalized_accuracy, 2), "%")</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+Compare this to your Step A result. It should recover a couple of points of accuracy — enough to fix the pure capitalization near-miss (CASE031), but **not** the abbreviation, synonym, missing-detail, or unit-format near-misses, since those involve genuinely different text, not just different casing.
+
+### Step E — Recognize the limits of text-matching metrics
+
+After Step D, you should still see several near-miss cases marked incorrect even under the looser comparison. This is intentional, and it's the key lesson of this exercise: **no purely text-based matching rule can fully capture "did the AI get the right answer," because meaning and exact text aren't the same thing.**
+
+Write 2–3 sentences in a comment at the top of `analyze_cases.py` (or in `notes.md`) describing which near-miss cases the case-insensitive match fixed, and which it couldn't. You'll build on this directly in Week 3, where `exact_match()` (Task 1) already normalizes case the same way you just tried, and a separate `completeness()` metric (Task 2) checks whether required terms appear anywhere in the response rather than requiring an exact match — both designed to address exactly the gaps you just identified.
 
 **Week 2 completion criteria**
 
@@ -844,15 +944,21 @@ You should now see the percentage of correct responses for each category. This b
 
 ☑ Installed Pandas successfully _(done — pandas 3.1.1 confirmed via `python -c "import pandas; print(pandas.__version__)"`)_
 
-☐ Created a CSV file and expanded it to 30 fictional cases
+☑ Created a CSV file and expanded it to 30 fictional cases _(done — `clinical_cases.csv`, CASE001–CASE030)_
+
+☑ Added 20 near-miss cases to increase evaluation difficulty (50 cases total) _(done — `clinical_cases.csv`, CASE031–CASE050, includes capitalization, abbreviation, synonym, unit-format, and missing-detail near-misses)_
 
 ☐ Created and read a simple JSON file
 
 ☐ Completed introductory SQL filtering exercises
 
-☐ Calculated overall exact-match accuracy
+☐ Calculated overall exact-match accuracy on all 50 cases
 
 ☐ Calculated accuracy by evaluation category
+
+☐ Inspected incorrect cases side by side and distinguished genuine errors from near-misses
+
+☐ Tested a case-insensitive comparison and documented what it did/didn't fix
 
 # Week 3 — Learn evaluation metrics and analyze errors
 
@@ -1124,6 +1230,21 @@ A README is the document that explains what your GitHub project does. It is ofte
 <p>## Project Overview</p>
 <p>This is a beginner Python project designed to evaluate</p>
 <p>simulated clinical AI responses using reproducible methods.</p>
+<p>## Project Journey</p>
+<p>A running log of how the evaluation approach evolved,</p>
+<p>so reviewers can see the progression, not just the final result.</p>
+<p>- Week 2: built exact-match accuracy scoring on a 50-case</p>
+<p>fictional dataset, including deliberate "near-miss" cases</p>
+<p>(capitalization, abbreviations, synonyms, unit formats).</p>
+<p>- Week 3: added required-term completeness scoring and an</p>
+<p>error-analysis report; documented where exact-match and</p>
+<p>completeness both fail on near-miss cases.</p>
+<p>- Week 4: added automated tests (pytest) and model-version</p>
+<p>comparison, to make the evaluation reproducible and</p>
+<p>regression-safe.</p>
+<p>- Week 5 (optional extension): added embedding-based semantic</p>
+<p>similarity scoring to catch near-misses that exact-match and</p>
+<p>completeness couldn't, e.g. "2 weeks" vs. "14 days".</p>
 <p>## Objectives</p>
 <p>- Assess AI output correctness</p>
 <p>- Evaluate response completeness</p>
@@ -1165,7 +1286,7 @@ A README is the document that explains what your GitHub project does. It is ofte
 </tbody>
 </table>
 
-Make sure you update the README to reflect what your project actually contains, including the commands necessary to run it.
+Make sure you update the README to reflect what your project actually contains, including the commands necessary to run it. Treat the **Project Journey** section as a living log: each time you finish a new technique (a new metric, a new week), add one bullet describing what changed and why — and move the matching item out of **Future Improvements** and into **Evaluation Methodology** once it's actually implemented. Together with your commit history, this turns the README into visible evidence of how your evaluation approach grew more sophisticated over time, not just a snapshot of the final state.
 
 ## Task 4. Organize your project and upload it to GitHub
 
@@ -1227,6 +1348,154 @@ At the end of this month, you should be able to explain and demonstrate the foll
 | Technical documentation | You documented your methodology and limitations on GitHub |
 
 You will not yet be ready for a typical AI Evaluation Engineer job after one month. But you will have completed the foundation needed for the next phase: RAG evaluation, LLM-as-judge methods, statistical validation and more advanced automated evaluation pipelines.
+
+# Week 5 — Learn semantic/embedding-based evaluation (optional extension)
+
+This week is **not part of the core 30-day plan** — it's an optional next step once Weeks 1–4 are finished, for when exact-match and completeness scoring start to feel limiting (as seen with near-miss cases like CASE037: expected `"2 weeks"`, AI said `"14 days"` — semantically identical, but marked incorrect by exact-match).
+
+Weekly objective: measure whether two pieces of text *mean* the same thing, not just whether the characters match.
+
+## Task 1. Understand what an embedding is (no code yet)
+
+Recommended time: 30 minutes
+
+An embedding is a list of numbers that represents the *meaning* of a piece of text, produced by a pre-trained language model. Texts with similar meaning produce similar lists of numbers, even if the words themselves are completely different (e.g., `"2 weeks"` and `"14 days"`).
+
+You are not training this model yourself — you're using one that's already been trained, the same way `pd.read_csv()` uses code someone else already wrote.
+
+## Task 2. Install a model and generate your first embeddings
+
+Recommended time: 45 minutes
+
+Install the library:
+
+<table>
+<colgroup>
+<col style="width: 100%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><p>pip install sentence-transformers scikit-learn</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+Create `semantic_demo.py`:
+
+<table>
+<colgroup>
+<col style="width: 100%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><p>from sentence_transformers import SentenceTransformer</p>
+<p>model = SentenceTransformer("all-MiniLM-L6-v2")</p>
+<p>vector = model.encode("2 weeks")</p>
+<p>print(vector)</p>
+<p>print("Length of the vector:", len(vector))</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+You should see a long list of numbers printed. That list is the model's numeric representation of the meaning of `"2 weeks"`. Don't worry about interpreting the individual numbers — what matters is that similar meanings produce similar lists.
+
+## Task 3. Measure similarity between two pieces of text
+
+Recommended time: 45 minutes
+
+Add cosine similarity, a standard way to measure how close two vectors are (1.0 = identical meaning, 0.0 = unrelated):
+
+<table>
+<colgroup>
+<col style="width: 100%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><p>from sklearn.metrics.pairwise import cosine_similarity</p>
+<p>expected_vec = model.encode("2 weeks")</p>
+<p>actual_vec = model.encode("14 days")</p>
+<p>similarity = cosine_similarity([expected_vec], [actual_vec])[0][0]</p>
+<p>print("Similarity:", round(similarity, 3))</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+Try this with a few pairs you expect to be similar (`"2 weeks"` / `"14 days"`) and a few you expect to be unrelated (`"2 weeks"` / `"Hypertension"`). Note the similarity scores for each, to build intuition for what "high" vs. "low" similarity looks like before setting a threshold.
+
+## Task 4. Build a semantic_match() function and test it on your near-miss cases
+
+Recommended time: 90 minutes
+
+Add to `evaluation_metrics.py`:
+
+<table>
+<colgroup>
+<col style="width: 100%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><p>def semantic_match(expected, actual, model, threshold=0.8):</p>
+<p>expected_vec = model.encode(expected)</p>
+<p>actual_vec = model.encode(actual)</p>
+<p>similarity = cosine_similarity(</p>
+<p>[expected_vec], [actual_vec]</p>
+<p>)[0][0]</p>
+<p>return similarity >= threshold, similarity</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+Run this against your near-miss cases (CASE031–CASE050) from `clinical_cases.csv`, alongside your existing `exact_match()` results. For each near-miss case, record: exact-match result, completeness result (where applicable), and semantic-match result side by side.
+
+Expect some disagreement between the metrics — that disagreement is the point. Also expect semantic_match() to occasionally be *wrong* in the other direction (marking something similar when it shouldn't be) — picking a good threshold always involves a tradeoff, the same false-positive/false-negative tradeoff from Week 3's precision/recall discussion.
+
+## Task 5. Write a comparison reflection
+
+Recommended time: 30 minutes
+
+In `notes.md` or a comment at the top of your semantic evaluation script, write 3–5 sentences comparing exact-match, completeness, and semantic-match on your near-miss cases: which near-misses did semantic-match fix that exact-match couldn't? Did it introduce any new mistakes? What threshold did you settle on, and why?
+
+## Task 6 (optional, advanced). Evaluate your metrics themselves with TP/FP/FN/TN
+
+Recommended time: 60 minutes
+
+Precision, recall, and F1 (Week 3, Task 1) only make sense for a true binary Yes/No condition. Your clinical cases aren't naturally binary — so you don't compute TP/FP/FN/TN directly on the 50 cases. Instead, you can apply that framework to a more advanced question: **how good is each of your evaluation metrics at correctly judging "is this response right"?**
+
+To do this, you need a ground truth that isn't just "is the text identical" — your own human judgment:
+
+1. For each of CASE031–CASE050, manually decide: is the AI response *actually* correct in real life, regardless of exact wording? Record this as a new `human_judged_correct` column (True/False).
+2. For each metric (`exact_match`, `completeness` where applicable, `semantic_match`), compare its True/False prediction against your `human_judged_correct` column:
+   - **TP** — metric says correct, you agree it's correct
+   - **FP** — metric says correct, but you judged it incorrect
+   - **FN** — metric says incorrect, but you judged it correct (e.g., CASE037: `"2 weeks"` vs. `"14 days"` — `exact_match()` wrongly rejects a response that's actually right)
+   - **TN** — metric says incorrect, you agree it's incorrect
+3. Calculate precision, recall, and F1 for each metric using the same formulas from Week 3, Task 1.
+
+Compare the three metrics' FN counts specifically. You should see `semantic_match()` have noticeably fewer false negatives than `exact_match()`, since that's exactly the failure mode it was designed to fix. This is a legitimate, portfolio-worthy way to demonstrate "I didn't just build an evaluation metric, I evaluated how good my evaluation metric is" — a step beyond what most beginner projects attempt.
+
+**Week 5 completion criteria**
+
+☐ Explained what an embedding is, in your own words
+
+☐ Installed `sentence-transformers` and generated an embedding for a sample piece of text
+
+☐ Computed cosine similarity for at least one similar pair and one unrelated pair
+
+☐ Implemented `semantic_match()` and ran it against the near-miss cases
+
+☐ Compared exact-match, completeness, and semantic-match results side by side
+
+☐ Documented the comparison and chosen similarity threshold
+
+☐ (Optional) Manually judged correctness for the near-miss cases and calculated precision/recall/F1 for each metric
 
 ## Your next action today
 
