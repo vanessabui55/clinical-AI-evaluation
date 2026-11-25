@@ -13,6 +13,20 @@ df = pd.read_csv(os.path.join(script_dir, "clinical_cases.csv")) #Take that fold
 #instead of saying "look for clinical_cases.csv in whatever folder we currently happen to be in" (which broke earlier), this says "look for clinical_cases.csv in the same folder as this script file itself" — which is always true, so it's a safer way to reference files in your own project folder. Alternatively, another more bandage solution to this is typing:  cd <path_to_script_directory> before running the script.
 
 #-----------------------
+# Step E reflection — limits of text-matching metrics (see Steps A-D below, and notes.md Q13 for the full version):
+# The case-insensitive comparison in Step D only fixes near-misses caused by capitalization, like CASE031
+# ("Hypertension" vs "hypertension") — everything else is still marked incorrect even though many of those
+# answers aren't genuinely wrong, just incomplete (CASE032: "Type 2 Diabetes" vs "Diabetes"), reworded with
+# an extra word (CASE034/035: "Albuterol" vs "Albuterol inhaler", "Penicillin" vs "Penicillin allergy"),
+# abbreviated (CASE036: "No known allergies" vs "NKDA", CASE040: "Upper Respiratory Infection" vs "URI"), or
+# expressed as an equivalent but differently-worded unit/term (CASE037: "2 weeks" vs "14 days", CASE038:
+# "1 month" vs "4 weeks", CASE039: "Myocardial Infarction" vs "Heart attack"). These get flagged incorrect
+# (a false negative on correctness) purely because exact/case-insensitive text matching can't recognize
+# equivalent meaning. This is exactly why Week 3's exact_match(), completeness(), and (optionally) Week 5's
+# semantic_match() exist as three complementary layers: (1) exact text match, (2) does the response contain
+# the required key terms (completeness), and (3) does the response mean the same thing even with different
+# wording (semantic/root similarity).
+
 # Purpose: Learning about the structure and contents of the clinical cases dataframe
 
 # Display the first 5 rows

@@ -613,6 +613,123 @@ single number: trailing text is safe. A Series/table: loop through it first
 
 ---
 
+### 🪞 Q13: Step E reflection — what did the case-insensitive match actually fix, and what does that tell me?
+
+**Short answer:** The case-insensitive comparison from Step D only fixes
+near-misses caused by **capitalization** — e.g. `CASE031`
+("Hypertension" vs. "hypertension"). Every other near-miss category still
+gets marked incorrect, even though several of those answers aren't
+genuinely wrong — they're just **incomplete**, **reworded**,
+**abbreviated**, or phrased with **different units/terms**:
+
+| Case | Expected | AI response | What's really going on |
+|---|---|---|---|
+| CASE032 | Type 2 Diabetes | Diabetes | Incomplete — missing "Type 2" |
+| CASE034 | Albuterol | Albuterol inhaler | Extra word, same meaning |
+| CASE035 | Penicillin | Penicillin allergy | Extra word, same meaning |
+| CASE036 | No known allergies | NKDA | Abbreviation of the same fact |
+| CASE040 | Upper Respiratory Infection | URI | Abbreviation of the same fact |
+| CASE037 | 2 weeks | 14 days | Same duration, different unit |
+| CASE038 | 1 month | 4 weeks | Same duration, different unit |
+| CASE039 | Myocardial Infarction | Heart attack | Same condition, different term |
+
+**Why it matters:** all eight of these get flagged as *incorrect* purely
+because exact/case-insensitive text matching can't recognize equivalent
+*meaning* — not because the AI was actually wrong. In classifier terms,
+these are **false negatives on "is this correct?"**: the metric says no,
+but a human reviewer would often say yes (or "close enough"). This is the
+core limitation Task 3 is designed to surface: **no purely text-based
+matching rule can fully capture correctness, because meaning and exact
+text aren't the same thing.**
+
+**Why one metric isn't enough — three complementary layers:** this is
+exactly why the roadmap builds up multiple metrics instead of just one:
+1. **Exact match** (`exact_match()`, Week 3) — strict, catches only
+   identical (or case-normalized) answers. Good for flagging anything
+   that needs a second look, but produces false negatives like the table
+   above.
+2. **Completeness** (`completeness()`, Week 3) — checks whether the
+   required key terms appear *anywhere* in the response, so it can catch
+   cases like CASE032 (missing "Type 2") or reworded answers like
+   CASE034/035, without needing an exact match.
+3. **Semantic/root similarity** (`semantic_match()`, Week 5) — compares
+   *meaning* using embeddings, so it can catch cases like CASE037/038/039
+   where the words are completely different but the meaning is the same,
+   which no amount of normalization or keyword-checking can fix.
+
+**Memorable rule:** when a near-miss case fails exact match, ask *"is this
+wrong, incomplete, reworded, or just a different unit/term for the same
+thing?"* — the answer tells you which metric (exact match, completeness,
+or semantic similarity) is actually the right tool to catch it.
+
+---
+
+### 🎯 Q14: Why are precision, recall, F1, and accuracy named/calculated the way they are?
+
+**Short answer:** each one answers a different question about a classifier's
+mistakes, using my `classification_metrics.py` allergy example
+(TP=8, FN=2, FP=3, TN=7):
+
+| Metric | Formula | Question it answers | My result |
+|---|---|---|---|
+| **Accuracy** | `(TP+TN) / (TP+TN+FP+FN)` | "How often was I right, overall?" | 0.75 |
+| **Precision** | `TP / (TP+FP)` | "When I said *yes*, how often was I actually right?" | 0.73 |
+| **Recall** | `TP / (TP+FN)` | "Of everything *actually* positive, how many did I catch?" | 0.80 |
+| **F1** | `2·(precision·recall)/(precision+recall)` | "A single balanced score — punishes a model that's great at one but bad at the other" | 0.76 |
+
+**Why the names make sense:**
+- **Precision** = only looking at the things I *labeled* positive
+  (`TP + FP`) and asking how "precise"/trustworthy that label was — few
+  false alarms = high precision.
+- **Recall** comes from search/information-retrieval: "did I *recall*
+  (retrieve) all the relevant items?" It only looks at the things that were
+  *actually* positive (`TP + FN`) and asks how many I found.
+- **F1** is short for the **F-measure** (1970s info-retrieval research) —
+  the "1" means precision and recall are weighted equally. It's a
+  **harmonic mean**, not a plain average, because the harmonic mean
+  punishes imbalance harshly: precision=1.0 and recall=0.01 averages to
+  ~0.5 (looks fine!) but harmonic-means to ~0.02 (correctly flags a
+  terrible model).
+
+**Memorable rule:** precision = "can I trust my yeses?", recall = "did I
+find all the real ones?", F1 = "don't let a great score on one hide a
+terrible score on the other."
+
+---
+
+### 🎣 Q15: Why does recall = 1 usually mean precision is low, and vice versa?
+
+**Short answer — the fishing net analogy:** imagine fishing for one species
+in a lake full of mixed fish (the "actual positives" are the target
+species).
+
+- **To get recall = 1** (catch every target fish, miss none): cast the
+  *widest possible net* — scoop up almost everything in the lake. I'll
+  definitely catch all my target fish, but the net now also has lots of
+  other species in it (false positives) → **precision drops**, because a
+  smaller share of my catch is actually what I wanted.
+- **To get precision = 1** (everything I caught is genuinely correct, zero
+  mistakes): only scoop up fish I'm *100% sure* are the right species —
+  very selective. Zero wrong catches, but I also leave behind several real
+  target fish I wasn't confident about → **recall drops**, because I
+  didn't catch all of them.
+
+**Why it matters — it's one dial, not two:** both metrics are controlled by
+the *same dial* — how willing my model is to say "Yes." Turning the dial
+toward "say yes more often" always raises recall (catches more real
+positives) but also raises false positives (drags precision down).
+Turning it toward "only say yes when very confident" does the opposite.
+I can't max out both with the same dial — I'm always sliding along one
+tradeoff curve. This is exactly why F1 exists: it's a single number that
+keeps me honest about *both* sides of that dial at once.
+
+**Memorable rule:** a wider net always helps recall and hurts precision; a
+more selective net always helps precision and hurts recall — the fix isn't
+"maximize both," it's "pick the right spot on the dial for the problem,"
+and use F1 to check you haven't gone too far either way.
+
+---
+
 ## Week 4 & 5 (exploring ahead)
 
 ### 🔀 Q11: How do I compare two AI model versions, and does that touch TP/FP/FN again?

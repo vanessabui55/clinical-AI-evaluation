@@ -19,10 +19,13 @@ By the end of the first month, you should have a small project that you can show
 | Lesson 3 — Loops & conditionals | ✅ Done (`lesson3_loop.py`: for + if/else, plain and f-string output) |
 | Lesson 4 — Functions | ✅ Done (`lesson4_functions.py`: `def`, `return`, function used inside a loop, correct-count) |
 | Accuracy calculation across 5 cases | ✅ Done (`lesson4_functions.py` prints accuracy as a rounded percentage) |
-| GitHub account/repository/upload | ✅ Done (private repo `clinical-AI-eval`, Week 1 files uploaded) |
-| Week 2 (Pandas, CSV, JSON, SQL) | 🟡 In progress (Pandas installed; CSV/JSON/SQL not started) |
-| Week 3 (metrics, error analysis) | ❌ Not started |
-| Week 4 (pytest, model comparison, README) | ❌ Not started |
+| GitHub account/repository/upload | ✅ Done (repo `clinical-AI-evaluation`, Week 1 files + ongoing Week 2 work pushed) |
+| Week 2 (Pandas, CSV, JSON, SQL) | ✅ Done (Pandas ✅, CSV expanded to 50 cases ✅, JSON ✅, accuracy/category/incorrect-case/case-insensitive analysis ✅, Step E reflection ✅ in `analyze_cases.py` + `notes.md` Q13, SQL filtering ✅ in `sql_queries.py`) |
+| Week 3 (metrics, error analysis) | ❌ Not started (exploring concepts ahead via Q&A, e.g. precision/recall/F1 and TP/FP/FN meta-evaluation idea, but no `evaluation_metrics.py` yet) |
+| Week 4 (pytest, model comparison, README) | ❌ Not started (explored concepts ahead — model-version comparison and GitHub setup discussed, not yet implemented) |
+| Week 5 (semantic/embedding evaluation — optional extension) | ❌ Not started (added to roadmap as a planned next step) |
+
+**Tonight's focus:** Week 2 fully complete ✅ (Step E reflection + SQL filtering exercises both done) — ready to move on to Week 3 (evaluation metrics).
 
 See the **Week 1 checklist** below for detailed, item-by-item notes.
 
@@ -948,17 +951,19 @@ Write 2–3 sentences in a comment at the top of `analyze_cases.py` (or in `note
 
 ☑ Added 20 near-miss cases to increase evaluation difficulty (50 cases total) _(done — `clinical_cases.csv`, CASE031–CASE050, includes capitalization, abbreviation, synonym, unit-format, and missing-detail near-misses)_
 
-☐ Created and read a simple JSON file
+☑ Created and read a simple JSON file _(done — `example-case.json` + `read_json_example.py`, confirmed working with the `script_dir` pattern)_
 
-☐ Completed introductory SQL filtering exercises
+☑ Completed introductory SQL filtering exercises _(done — `sql_queries.py` loads `clinical_cases.csv` into an in-memory SQLite table via `df.to_sql()` and runs `SELECT`/`WHERE`/`GROUP BY` filtering queries against it, mirroring the pandas filtering already done in `analyze_cases.py`; SQLBolt — https://sqlbolt.com/ — optional for extra practice)_
 
-☐ Calculated overall exact-match accuracy on all 50 cases
+☑ Calculated overall exact-match accuracy on all 50 cases _(done — `analyze_cases.py`, Step A: `is_correct` column + `.mean()*100`)_
 
-☐ Calculated accuracy by evaluation category
+☑ Calculated accuracy by evaluation category _(done — `analyze_cases.py`, Step B: `groupby("category")["is_correct"].mean()`)_
 
-☐ Inspected incorrect cases side by side and distinguished genuine errors from near-misses
+☑ Inspected incorrect cases side by side and distinguished genuine errors from near-misses _(done — `analyze_cases.py`, Step C: `incorrect_cases` filter + printed)_
 
-☐ Tested a case-insensitive comparison and documented what it did/didn't fix
+☑ Tested a case-insensitive comparison and documented what it did/didn't fix _(done — `analyze_cases.py`, Step D: `correct_normalized` column)_
+
+☑ Wrote a short reflection (Step E) on the limits of text-matching metrics, based on which near-miss cases the case-insensitive match could and couldn't fix _(done — short version as a comment at the top of `analyze_cases.py`, full version with a case-by-case table in `notes.md` Q13)_
 
 # Week 3 — Learn evaluation metrics and analyze errors
 
