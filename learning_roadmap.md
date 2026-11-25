@@ -21,11 +21,11 @@ By the end of the first month, you should have a small project that you can show
 | Accuracy calculation across 5 cases | ✅ Done (`lesson4_functions.py` prints accuracy as a rounded percentage) |
 | GitHub account/repository/upload | ✅ Done (repo `clinical-AI-evaluation`, Week 1 files + ongoing Week 2 work pushed) |
 | Week 2 (Pandas, CSV, JSON, SQL) | ✅ Done (Pandas ✅, CSV expanded to 50 cases ✅, JSON ✅, accuracy/category/incorrect-case/case-insensitive analysis ✅, Step E reflection ✅ in `analyze_cases.py` + `notes.md` Q13, SQL filtering ✅ in `sql_queries.py`) |
-| Week 3 (metrics, error analysis) | ❌ Not started (exploring concepts ahead via Q&A, e.g. precision/recall/F1 and TP/FP/FN meta-evaluation idea, but no `evaluation_metrics.py` yet) |
+| Week 3 (metrics, error analysis) | ✅ Done (`classification_metrics.py` — precision/recall/F1/accuracy ✅; `evaluation_metrics.py` — `exact_match()` + `completeness()` with documented negation limitation ✅; error analysis report ✅ in `analyze_cases.py` — `error_report.csv`/`error_summary.csv`, with each of the 25 errors categorized as a false negative (near-miss) or true negative (genuinely wrong) rather than just one generic label) |
 | Week 4 (pytest, model comparison, README) | ❌ Not started (explored concepts ahead — model-version comparison and GitHub setup discussed, not yet implemented) |
 | Week 5 (semantic/embedding evaluation — optional extension) | ❌ Not started (added to roadmap as a planned next step) |
 
-**Tonight's focus:** Week 2 fully complete ✅ (Step E reflection + SQL filtering exercises both done) — ready to move on to Week 3 (evaluation metrics).
+**Tonight's focus:** Week 3 fully complete ✅ (metrics, error analysis, and false-negative/true-negative review all done) — ready to move on to Week 4 (pytest, model comparison, README).
 
 See the **Week 1 checklist** below for detailed, item-by-item notes.
 
@@ -1105,19 +1105,19 @@ This labels all detected exact-match errors as incorrect extraction. It does not
 
 **Week 3 completion criteria**
 
-☐ Understand accuracy, precision, recall and F1
+☑ Understand accuracy, precision, recall and F1 _(done — `classification_metrics.py` worked example; `notes.md` Q14 covers the naming/formulas, Q15 covers the precision/recall tradeoff)_
 
-☐ Write Python code to calculate classification metrics
+☑ Write Python code to calculate classification metrics _(done — `classification_metrics.py`)_
 
-☐ Implement exact-match evaluation
+☑ Implement exact-match evaluation _(done — `exact_match()` in `evaluation_metrics.py`, also imported into `analyze_cases.py` as the shared source of truth for correctness)_
 
-☐ Implement required-term completeness evaluation
+☑ Implement required-term completeness evaluation _(done — `completeness()` in `evaluation_metrics.py`, including a documented negation limitation: it can't tell "has hypertension" from "denies any history of hypertension")_
 
-☐ Generate a list of failed cases
+☑ Generate a list of failed cases _(done — `analyze_cases.py` filters `correct_normalized == False`, exported to `error_report.csv`, gitignored since it contains case data)_
 
-☐ Review and categorize failure patterns
+☑ Review and categorize failure patterns _(done — went further than a single "incorrect extraction" label: each of the 25 errors is classified as a false negative (near-miss, metric wrongly penalized) or true negative (genuinely incorrect), 15 FN / 10 TN)_
 
-☐ Export an error analysis report
+☑ Export an error analysis report _(done — `error_report.csv` + `error_summary.csv`, both gitignored for the same data-privacy reason as `clinical_cases.csv`)_
 
 # Week 4 — Automate testing and publish your project
 
