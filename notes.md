@@ -730,6 +730,51 @@ and use F1 to check you haven't gone too far either way.
 
 ---
 
+### 🔁 Q16: In `sum(1 for term in required_terms if ...)`, is `term` a special Python word?
+
+**Short answer:** No — `term` is just an ordinary variable name *I* chose,
+the same way `category` or `case` are variable names in my other loops. It
+has no special meaning to Python; I could rename it to `word` or `x` and
+the code would behave identically.
+
+**Why it matters — this is a generator expression, not new syntax:** the
+line from `evaluation_metrics.py`'s `completeness()` function —
+
+```python
+matched = sum(
+    1 for term in required_terms
+    if term.lower() in actual
+)
+```
+
+— is a compact, one-line version of a normal `for` loop. Unrolled, it's
+exactly this:
+
+```python
+count = 0
+for term in required_terms:    # "term" = one item from the list, each pass
+    if term.lower() in actual:
+        count += 1
+matched = count
+```
+
+`required_terms` is a *list* (e.g. `["hypertension", "diabetes"]`), so each
+single item inside it is naturally "one term" — that's why I named the
+loop variable `term`, purely for readability. This is the same pattern as
+Q7's `[case["expected"] for case in case_data]`, just used inside `sum()`
+instead of building a list.
+
+**The real Python keywords here are `for`, `in`, and `if`** — those *are*
+reserved words and can't be reused as variable names (`for = 5` is a
+`SyntaxError`). `term`, like `category`, `case`, and `acc` elsewhere in my
+code, is just a name I invented.
+
+**Memorable rule:** in `for X in Y`, `X` is always a name *I* invent to mean
+"one item from Y" — Python attaches no meaning to the word itself; it's
+there purely so the code reads clearly to a human.
+
+---
+
 ## Week 4 & 5 (exploring ahead)
 
 ### 🔀 Q11: How do I compare two AI model versions, and does that touch TP/FP/FN again?

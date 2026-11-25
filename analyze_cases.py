@@ -4,6 +4,9 @@ import os
 
 import pandas as pd
 
+from evaluation_metrics import exact_match # My own project file. Importing exact_match() here means both this script
+# and evaluation_metrics.py now share the exact same correctness logic, instead of each having its own separate copy.
+
 script_dir = os.path.dirname(os.path.abspath(__file__)) # Get the directory where this script is located. "Find the folder that contains this running script (analyze_cases.py)
 df = pd.read_csv(os.path.join(script_dir, "clinical_cases.csv")) #Take that folder you just found, and look for a file named clinical_cases.csv inside it
 
@@ -90,17 +93,91 @@ print(incorrect_cases) # Print the dataframe containing only the incorrect AI re
 
 # Generate a new column 'correct_normalized' that checks for case-insensitive correctness of AI responses. This helps to account for cases where the AI response is correct but differs in letter casing from the expected response.
 
-df["correct_normalized"] = (
+# Previously this was written by hand as two separate .str.strip().str.lower() comparisons here.
+# Now it calls the shared exact_match() function from evaluation_metrics.py instead, so this script
+# and evaluation_metrics.py both rely on the exact same definition of "correct" — one source of truth,
+# instead of two copies of the same logic that could quietly drift apart over time.
 
-df["expected"].str.strip().str.lower() # Normalize the expected response by stripping leading/trailing whitespace and converting to lowercase.
-
-== df["ai_response"].str.strip().str.lower() # Normalize the AI response similarly and compare it with the normalized expected response.
-
-)
+df["correct_normalized"] = df.apply(
+    lambda row: exact_match(row["expected"], row["ai_response"]), axis=1
+) # .apply() runs exact_match() once per row, passing in that row's own 'expected' and 'ai_response' values.
 
 normalized_accuracy = df["correct_normalized"].mean() * 100 # Calculate the overall accuracy considering case-insensitive correctness.
 
 print("Case-insensitive accuracy:", round(normalized_accuracy, 2), "%")
+
+# ------------------------- STEP 3 (Week 3, Task 3): Generate an error analysis report
+
+# Purpose: identify every case still marked incorrect even after the case-insensitive exact_match()
+# comparison, and export them to CSV files for closer review. correct_normalized is used here (rather
+# than the stricter is_correct) because it's the more accurate of the two correctness checks built so far.
+
+errors = df[df["correct_normalized"] == False].copy() # .copy() avoids a "SettingWithCopyWarning" later, since we're about to add a new column to this filtered subset.
+
+# ------------------------- Meta-evaluation: false negative vs. true negative (see notes.md Q11)
+
+# Every row in `errors` already has correct_normalized == False, meaning exact_match() said
+# "incorrect." But some of these are near-misses where a human would actually call the AI's
+# answer acceptable (the metric's own FALSE NEGATIVE), while others are genuinely wrong answers
+# the metric correctly rejected (a TRUE NEGATIVE). There is no "false positive" possible in this
+# file, since nothing here was ever labeled correct in the first place.
+#
+# This dict is MY OWN human judgment, filled in by reviewing error_report.csv case by case and
+# asking "if a person read this, would they call the AI's answer correct?" This is a starting
+# point — review it myself and adjust any entries I disagree with.
+human_judgment = {
+    "CASE002": False,  # Diabetes vs Asthma — different diagnosis, genuinely wrong
+    "CASE005": False,  # Diabetes vs Hypertension — different diagnosis, genuinely wrong
+    "CASE007": False,  # Penicillin vs No allergy — contradicts the expected allergy entirely
+    "CASE012": False,  # 1 month vs 2 weeks — different durations, not equivalent
+    "CASE013": False,  # Bronchitis vs Pneumonia — different diagnosis, genuinely wrong
+    "CASE015": False,  # Shellfish vs No allergy — contradicts the expected allergy entirely
+    "CASE018": False,  # Ibuprofen vs Acetaminophen — different medication, genuinely wrong
+    "CASE024": False,  # 1 week vs 1 month — different durations, not equivalent
+    "CASE027": False,  # Sulfa drugs vs No allergy — contradicts the expected allergy entirely
+    "CASE029": False,  # Migraine vs Sinusitis — different diagnosis, genuinely wrong
+    "CASE032": True,   # Type 2 Diabetes vs Diabetes — same condition, missing a detail
+    "CASE033": True,   # Metformin 500mg vs Metformin — same drug, missing dosage
+    "CASE034": True,   # Albuterol vs Albuterol inhaler — same drug, extra word
+    "CASE035": True,   # Penicillin vs Penicillin allergy — same allergen, extra word
+    "CASE036": True,   # No known allergies vs NKDA — same meaning, abbreviated
+    "CASE037": True,   # 2 weeks vs 14 days — same duration, different unit
+    "CASE038": True,   # 1 month vs 4 weeks — same duration, different unit
+    "CASE039": True,   # Myocardial Infarction vs Heart attack — same condition, different term
+    "CASE040": True,   # Upper Respiratory Infection vs URI — same meaning, abbreviated
+    "CASE041": True,   # Hydrochlorothiazide vs HCTZ — same medication, abbreviated
+    "CASE042": True,   # Latex vs Latex gloves — same allergen, extra word
+    "CASE043": True,   # 3 days vs 72 hours — same duration, different unit
+    "CASE044": True,   # Asthma vs Asthma exacerbation — same condition, extra detail
+    "CASE045": True,   # Levothyroxine 50mcg vs Levothyroxine — same drug, missing dosage
+    "CASE046": True,   # Shellfish vs Shellfish and peanuts — borderline: correctly identifies
+                       # shellfish, but adds an unconfirmed second allergen — review this one myself.
+}
+
+errors["human_says_correct"] = errors["case_id"].map(human_judgment)
+
+errors["error_type"] = errors["human_says_correct"].map({
+    True: "False negative",
+    False: "True negative",
+})
+
+# How many of the metric's "incorrect" calls were actually false negatives?
+fn_count = (errors["human_says_correct"] == True).sum()
+tn_count = (errors["human_says_correct"] == False).sum()
+print(f"\nOf {len(errors)} cases exact_match() marked incorrect:")
+print(f"  {fn_count} are false negatives (near-misses — metric wrongly penalized)")
+print(f"  {tn_count} are true negatives (genuinely incorrect)")
+
+# Count errors by category, to see which categories (Diagnosis, Medication, Allergy, Follow-up) are giving the AI the most trouble.
+error_summary = errors.groupby("category").size()
+print("Errors by category:")
+print(error_summary)
+
+# Export the detailed, case-by-case errors to a CSV file for manual review.
+errors.to_csv(os.path.join(script_dir, "error_report.csv"), index=False)
+
+# Export just the per-category counts to a separate, smaller summary CSV file.
+error_summary.to_csv(os.path.join(script_dir, "error_summary.csv"))
 
 
 
