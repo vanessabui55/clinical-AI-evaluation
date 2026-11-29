@@ -153,7 +153,6 @@ Other standalone scripts (Week 1-3 learning exercises, not part of the main pipe
 
 ## Future Improvements
 
-- ~~Automated tests with pytest~~ *(done, see [tests/test_evaluation.py](./tests/test_evaluation.py))*
 - Embedding-based semantic similarity scoring (deferred to Clinical-AI-Evaluation 2.0)
 - Automating the evaluation process to work across much larger datasets (Clinical-AI-Evaluation 2.0)
 - LLM-as-judge evaluation
