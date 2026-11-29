@@ -153,8 +153,8 @@ Other standalone scripts (Week 1-3 learning exercises, not part of the main pipe
 
 ## Future Improvements
 
-- Embedding-based semantic similarity scoring (deferred to Clinical-AI-Evaluation 2.0)
-- Automating the evaluation process to work across much larger datasets (Clinical-AI-Evaluation 2.0)
-- LLM-as-judge evaluation
-- Retrieval evaluation
-- Human reviewer calibration (multiple SMEs, inter-rater agreement)
+- **Embedding-based semantic similarity scoring.** Right now, a response is only counted as "complete" if it contains the exact required words. That still misses meaning-equivalent answers that don't share wording, like "2 weeks" vs. "14 days" in this dataset, or a longer paraphrase of a diagnosis. Semantic similarity scoring would catch those automatically instead of relying on me to catch every one by hand. Deferred to Clinical-AI-Evaluation 2.0.
+- **Automating the evaluation process for much larger datasets.** This whole project was hand-reviewed by me, case by case, which only works because there are 50 cases. A real clinical dataset could have thousands of notes, so the next project needs a pipeline that doesn't depend on me personally reading every single one. Deferred to Clinical-AI-Evaluation 2.0.
+- **LLM-as-judge evaluation.** Once the dataset is too large for me to review by hand, something has to stand in for my judgment at scale. Using another AI model to assess correctness is a common approach, but it introduces its own risk (the judge model can be wrong or biased too), so I'd want to validate it against my own SME verdicts on a sample before trusting it.
+- **Retrieval evaluation.** This project assumes the AI already has the right chart data in front of it and only checks what it wrote. A more realistic clinical AI system would first have to retrieve the relevant parts of a patient's chart before drafting anything, and that retrieval step can fail on its own (pulling the wrong note, missing a relevant one). That's a separate failure mode worth evaluating on its own.
+- **Human reviewer calibration (multiple SMEs, inter-rater agreement).** Every verdict in this project reflects my own clinical judgment alone. A different clinician reviewing the same 50 cases might disagree with me on some of the borderline ones (like what counts as an acceptable near-miss). Bringing in more than one reviewer and measuring how often we agree would show whether my judgment is a reasonable stand-in for "correct," or just one person's opinion.
