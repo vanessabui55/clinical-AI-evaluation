@@ -9,7 +9,8 @@ import sqlite3
 import pandas as pd
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
-df = pd.read_csv(os.path.join(script_dir, "clinical_cases.csv"))
+data_dir = os.path.join(script_dir, "..", "data") # clinical_cases.csv now lives in data/, one level up from this learning_exercises/ folder.
+df = pd.read_csv(os.path.join(data_dir, "clinical_cases.csv"))
 
 # -----------------------
 # Step 1: Load our CSV data into a SQL table.

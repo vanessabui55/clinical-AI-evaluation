@@ -1,5 +1,7 @@
 **STEP-BY-STEP BEGINNER’S GUIDE TO AI EVALUATION ENGINEERING**
 
+**Project name: Clinical-AI-Evaluation 1.0**
+
 Since you already have VS Code installed, you’re ready to start learning Python and building your first AI evaluation project.
 
 I’m going to explain this assuming you have very limited programming experience, even though you already have some exposure to Python and SQL.
@@ -22,10 +24,10 @@ By the end of the first month, you should have a small project that you can show
 | GitHub account/repository/upload | ✅ Done (repo `clinical-AI-evaluation`, Week 1 files + ongoing Week 2 work pushed) |
 | Week 2 (Pandas, CSV, JSON, SQL) | ✅ Done (Pandas ✅, CSV expanded to 50 cases ✅, JSON ✅, accuracy/category/incorrect-case/case-insensitive analysis ✅, Step E reflection ✅ in `analyze_cases.py` + `notes.md` Q13, SQL filtering ✅ in `sql_queries.py`) |
 | Week 3 (metrics, error analysis) | ✅ Done (`classification_metrics.py` — precision/recall/F1/accuracy ✅; `evaluation_metrics.py` — `exact_match()` + `completeness()` with documented negation limitation ✅; error analysis report ✅ in `analyze_cases.py` — `error_report.csv`/`error_summary.csv`, with each of the 25 errors categorized as a false negative (near-miss) or true negative (genuinely wrong) rather than just one generic label) |
-| Week 4 (pytest, model comparison, README) | ❌ Not started (explored concepts ahead — model-version comparison and GitHub setup discussed, not yet implemented) |
-| Week 5 (semantic/embedding evaluation — optional extension) | ❌ Not started (added to roadmap as a planned next step) |
+| Week 4 (SME clinical verdict, pytest, README) | 🔶 Partially done (SME clinical verdict confusion matrix ✅ done — `analyze_cases.py` now scores all 50 cases as True positive/False positive/False negative/True negative judged by me as SME, not just the text metric; `metric_confusion_report.csv` + `error_summary.csv` export the results, `confusion_matrix_definitions.md` documents exactly how each outcome is defined; README ✅ rewritten; pytest ✅ installed, 9 tests in `tests/test_evaluation.py` passing; project reorganized into `src/`/`tests/`/`data/`/`docs/`/`learning_exercises/` ✅; GitHub upload ❌ not done — Week 4's work is still only local, not yet pushed) |
+| Week 5 (semantic/embedding evaluation) | ➡️ Moved out of this roadmap — deferred to the next project, **Clinical-AI-Evaluation 2.0** (automating evaluation at scale). See `docs/clinical-ai-evaluation-2.0-backlog.md`. |
 
-**Tonight's focus:** Week 3 fully complete ✅ (metrics, error analysis, and false-negative/true-negative review all done) — ready to move on to Week 4 (pytest, model comparison, README).
+**Tonight's focus:** Week 3 fully complete ✅ (metrics, error analysis, and false-negative/true-negative review all done); Week 4's SME clinical verdict confusion matrix, README, pytest, and project reorganization are also done ✅ — ready to push everything to GitHub.
 
 See the **Week 1 checklist** below for detailed, item-by-item notes.
 
@@ -33,7 +35,7 @@ See the **Week 1 checklist** below for detailed, item-by-item notes.
 
 Your first project will be called:
 
-**Clinical AI Evaluation Toolkit**
+**Clinical-AI-Evaluation 1.0**
 
 Imagine you are testing an AI system that summarizes clinical documentation. You want to determine whether its responses are accurate, complete, and consistent with the information provided.
 
@@ -47,7 +49,7 @@ You will create a small Python program that can:
 
 4.  Identify and categorize errors.
 
-5.  Compare two versions of an AI system.
+5.  Score the AI's accuracy and completeness against the expected clinical note, weighing in your own judgment as the subject-matter expert (SME) — producing a true positive/false positive/false negative/true negative verdict for each case.
 
 6.  Generate an evaluation report automatically.
 
@@ -1113,15 +1115,15 @@ This labels all detected exact-match errors as incorrect extraction. It does not
 
 ☑ Implement required-term completeness evaluation _(done — `completeness()` in `evaluation_metrics.py`, including a documented negation limitation: it can't tell "has hypertension" from "denies any history of hypertension")_
 
-☑ Generate a list of failed cases _(done — `analyze_cases.py` filters `correct_normalized == False`, exported to `error_report.csv`, gitignored since it contains case data)_
+☑ Generate a list of failed cases _(done — `analyze_cases.py` filters `correct_normalized == False`, exported to `error_report.csv`)_
 
 ☑ Review and categorize failure patterns _(done — went further than a single "incorrect extraction" label: each of the 25 errors is classified as a false negative (near-miss, metric wrongly penalized) or true negative (genuinely incorrect), 15 FN / 10 TN)_
 
-☑ Export an error analysis report _(done — `error_report.csv` + `error_summary.csv`, both gitignored for the same data-privacy reason as `clinical_cases.csv`)_
+☑ Export an error analysis report _(done — `error_report.csv` + `error_summary.csv`; since all 50 cases are fictional, these are tracked in the repo rather than gitignored)_
 
 # Week 4 — Automate testing and publish your project
 
-Weekly objective: Make your evaluation toolkit reproducible, compare results across model versions, and document your findings.
+Weekly objective: Make your evaluation toolkit reproducible, build a full confusion matrix (True/False Positive/Negative) that captures your own SME judgment of a single AI model's accuracy and completeness, and document your findings.
 
 ## Task 1. Write automated tests using pytest
 
@@ -1172,52 +1174,31 @@ Now open the terminal and enter:
 
 If everything is configured correctly, pytest should report that the three tests passed. What you just accomplished: You wrote automated tests to validate that your evaluation functions work as intended. This is a small but important step toward evaluation engineering.
 
-## Task 2. Compare two simulated AI model versions
+## Task 2. Build a full SME clinical verdict confusion matrix (TP/FP/FN/TN)
 
 Recommended time: 90 minutes
 
-Now you’ll evaluate whether an updated AI model performs better than an earlier version. In your CSV file, add a new column called ai_response_v2. Your dataset might look like this:
+So far (Week 3), you've only had two outcomes for an error: false negative (a near-miss the metric wrongly rejected) or true negative (a genuinely wrong response). That's not a full confusion matrix yet, because it only looks at cases the text metric already flagged as wrong — it can't catch a case where the metric says "correct" but you, as the clinical SME, would disagree.
 
-| Case ID | Expected     | AI version 1 | AI version 2 |
-|---------|--------------|--------------|--------------|
-| CASE001 | Hypertension | Hypertension | Hypertension |
-| CASE002 | Diabetes     | Asthma       | Diabetes     |
-| CASE003 | Pneumonia    | Pneumonia    | Pneumonia    |
-| CASE004 | Asthma       | Asthma       | Asthma       |
-| CASE005 | Diabetes     | Hypertension | Diabetes     |
+This task builds the real four-outcome confusion matrix — **judged by you, not by `exact_match()`** — for a single AI model's responses:
 
-For consistency, rename your existing ai_response column to ai_response_v1. Save the updated dataset. Then create compare_models.py:
+1.  **Decide what "accurate and complete" means for your use case.** You're evaluating whether the AI correctly identified a real clinical finding from the EMR (not whether its wording matches character-for-character). Define, in your own words, what counts as each outcome:
+    - **True positive (TP)** — a real finding exists, and the AI correctly identified it (even if reworded, abbreviated, or missing a minor detail — your call as SME).
+    - **True negative (TN)** — no finding exists (e.g., "No known allergies"), and the AI correctly said so.
+    - **False positive (FP)** — the AI asserted something false or unconfirmed (invented an extra detail, or substituted the wrong value).
+    - **False negative (FN)** — the AI failed to surface a real finding (denied it outright, or substituted the wrong value).
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>import pandas as pd</p>
-<p>df = pd.read_csv("clinical_cases.csv")</p>
-<p># Evaluate version 1</p>
-<p>df["v1_correct"] = (</p>
-<p>df["expected"] == df["ai_response_v1"]</p>
-<p>)</p>
-<p># Evaluate version 2</p>
-<p>df["v2_correct"] = (</p>
-<p>df["expected"] == df["ai_response_v2"]</p>
-<p>)</p>
-<p>v1_accuracy = df["v1_correct"].mean() * 100</p>
-<p>v2_accuracy = df["v2_correct"].mean() * 100</p>
-<p>print("Version 1 accuracy:", round(v1_accuracy, 2))</p>
-<p>print("Version 2 accuracy:", round(v2_accuracy, 2))</p>
-<p>improvement = v2_accuracy - v1_accuracy</p>
-<p>print("Change in percentage points:", round(improvement, 2))</p>
-<p>df.to_csv("model_comparison_results.csv", index=False)</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+2.  **Handle the hard edge case: wrong-value substitution.** When the AI swaps one wrong value in for the correct one (e.g., expected "Diabetes", AI says "Asthma"), that's not a clean FN *or* FP — it's **both at once**: the true finding is missing (FN) *and* a false one is asserted (FP). Decide, as the SME, whether your project needs to support this kind of compound outcome, and if so, how your totals should be counted (hint: accuracy is still `(TP+TN) / total cases`, but `TP+FP+FN+TN` may no longer equal the total case count).
 
-Now you can see whether version 2 performs better on your test dataset. Remember that you’re comparing simulated responses. The result is a demonstration of evaluation logic, not evidence that a real clinical AI system improved. For a future project, you can replace the simulated versions with outputs from two real, appropriately authorized AI system configurations.
+3.  **Categorize *why* each case is right or wrong** (not just whether it is) — e.g. Omission, Inaccuracy, Hallucination, Terminology variation, Unit of measurement variation. A single case can belong to more than one category (e.g. a substitution is both a missing finding *and* a stated inaccuracy).
+
+4.  **Calculate precision, recall, F1, and accuracy** for the AI model as a whole, using your own TP/FP/FN/TN counts — the same formulas from Week 3, Task 1, but now applied to every case, not just a toy example.
+
+5.  **Export your results** to a confusion-matrix CSV (all cases, one row each, with your verdict and error-type columns) and a summary CSV (the aggregate metrics, plus a breakdown of how common each error type is).
+
+6.  **Write a short reference document** explaining exactly how you define each outcome, with real case examples — so another reviewer could check your work without having to read your code. This is what makes your evaluation **auditable**, not just asserted.
+
+Remember: this is a judgment call exercise as much as a coding exercise. There's no single "correct" definition of TP/FP/FN/TN here — what matters is that you pick a consistent, clinically-reasoned rule and apply it the same way to every case.
 
 ## Task 3. Create your README file
 
@@ -1231,7 +1212,7 @@ A README is the document that explains what your GitHub project does. It is ofte
 </colgroup>
 <thead>
 <tr class="header">
-<th><p># Clinical AI Evaluation Toolkit</p>
+<th><p># Clinical-AI-Evaluation 1.0</p>
 <p>## Project Overview</p>
 <p>This is a beginner Python project designed to evaluate</p>
 <p>simulated clinical AI responses using reproducible methods.</p>
@@ -1244,17 +1225,21 @@ A README is the document that explains what your GitHub project does. It is ofte
 <p>- Week 3: added required-term completeness scoring and an</p>
 <p>error-analysis report; documented where exact-match and</p>
 <p>completeness both fail on near-miss cases.</p>
-<p>- Week 4: added automated tests (pytest) and model-version</p>
-<p>comparison, to make the evaluation reproducible and</p>
-<p>regression-safe.</p>
-<p>- Week 5 (optional extension): added embedding-based semantic</p>
-<p>similarity scoring to catch near-misses that exact-match and</p>
-<p>completeness couldn't, e.g. "2 weeks" vs. "14 days".</p>
+<p>- Week 4: added automated tests (pytest) and a full SME clinical</p>
+<p>verdict confusion matrix (True/False Positive/Negative, judged</p>
+<p>by me against the expected clinical finding, not just exact</p>
+<p>text match), with precision/recall/F1/accuracy for the model.</p>
+<p>- Next (Clinical-AI-Evaluation 2.0, future project): automate this</p>
+<p>evaluation process to work across much larger datasets, including</p>
+<p>embedding-based semantic similarity scoring to catch near-misses</p>
+<p>that exact-match and completeness couldn't, e.g. "2 weeks" vs.</p>
+<p>"14 days".</p>
 <p>## Objectives</p>
 <p>- Assess AI output correctness</p>
 <p>- Evaluate response completeness</p>
 <p>- Identify and categorize errors</p>
-<p>- Compare simulated model versions</p>
+<p>- Score accuracy and completeness via my own SME judgment</p>
+<p>(TP/FP/FN/TN), not just exact-text matching</p>
 <p>- Generate performance reports</p>
 <p>## Technologies</p>
 <p>- Python</p>
@@ -1266,7 +1251,7 @@ A README is the document that explains what your GitHub project does. It is ofte
 <p>1. Exact-match comparison</p>
 <p>2. Required-term completeness</p>
 <p>3. Basic classification metrics</p>
-<p>4. Model-version comparison</p>
+<p>4. SME clinical verdict confusion matrix (TP/FP/FN/TN)</p>
 <p>## Dataset</p>
 <p>The project uses 30 fictional clinical information</p>
 <p>extraction examples.</p>
@@ -1295,7 +1280,7 @@ Make sure you update the README to reflect what your project actually contains, 
 
 ## Task 4. Organize your project and upload it to GitHub
 
-By the end of Week 4, your project should look approximately like this:
+By the end of Week 4, your project should look approximately like this. (Note: the project was later reorganized into subfolders for clarity — see the actual, current structure in [README.md](./README.md)'s "Project Structure" section.)
 
 <table>
 <colgroup>
@@ -1305,13 +1290,14 @@ By the end of Week 4, your project should look approximately like this:
 <tr class="header">
 <th><p>clinical-ai-evaluation/</p>
 <p>├── README.md # Project overview and methodology</p>
-<p>├── evaluation_metrics.py # Your evaluation functions</p>
-<p>├── analyze_cases.py # Dataset analysis</p>
-<p>├── compare_models.py # Model comparisons</p>
-<p>├── test_evaluation.py # Automated tests</p>
-<p>├── clinical_cases.csv # 30 fictional evaluation cases</p>
-<p>├── error_report.csv # Detected errors</p>
-<p>└── model_comparison_results.csv # Comparison output</p></th>
+<p>├── src/evaluation_metrics.py # Your evaluation functions</p>
+<p>├── src/analyze_cases.py # Dataset analysis + SME clinical verdict</p>
+<p>├── tests/test_evaluation.py # Automated tests</p>
+<p>├── data/clinical_cases.csv # 50 fictional evaluation cases</p>
+<p>├── data/error_report.csv # Detected errors</p>
+<p>├── data/metric_confusion_report.csv # Per-case TP/FP/FN/TN verdict + error types</p>
+<p>├── data/error_summary.csv # Aggregate precision/recall/F1/accuracy + error-type breakdown</p>
+<p>└── docs/confusion_matrix_definitions.md # How TP/FP/FN/TN are defined, with examples</p></th>
 </tr>
 </thead>
 <tbody>
@@ -1322,185 +1308,45 @@ Your folder may also contain the practice files from Week 1, your virtual enviro
 
 **Week 4 completion criteria**
 
-☐ Installed pytest and wrote three automated tests
+☑ Installed pytest and wrote automated tests _(done — `pytest` installed; `tests/test_evaluation.py` has 9 tests covering `exact_match()` and `completeness()`)_
 
-☐ Ran pytest successfully
+☑ Ran pytest successfully _(done — `py -m pytest -v`: 9 passed)_
 
-☐ Created simulated AI version 2 responses
+☑ Defined, in your own words, what counts as TP/FP/FN/TN for your clinical use case _(done — `label_sme_verdict()` in `analyze_cases.py`, Step 6; documented in `confusion_matrix_definitions.md` §1-5)_
 
-☐ Calculated and compared accuracy for both versions
+☑ Labeled every case with your SME verdict and an error-type category (e.g. Omission, Inaccuracy, Hallucination) _(done — `metric_verdict` + `AI_error_type` columns for all 50 cases, exported to `metric_confusion_report.csv`)_
 
-☐ Exported model comparison results
+☑ Calculated precision, recall, F1, and accuracy from your own TP/FP/FN/TN counts _(done — `error_summary.csv`: Accuracy 78.00%, Precision 82.22%, Recall 78.72%, F1 80.43%)_
 
-☐ Documented the evaluation method and limitations
+☑ Exported the confusion-matrix and summary reports _(done — `metric_confusion_report.csv` + `error_summary.csv`)_
 
-☐ Updated the project README
+☑ Documented the evaluation method and limitations, including how you define each confusion-matrix outcome _(done — `confusion_matrix_definitions.md`, an 8-section reference doc with real case examples)_
 
-☐ Uploaded the completed project files to GitHub
+☑ Updated the project README _(done — `README.md` rewritten with Project Overview, Journey, Objectives, Methodology, Dataset, Results with detailed metric/error-type explanations, Limitations, How to Run, Future Improvements)_
+
+☑ Organized the project into a clean folder structure _(done — `src/`, `tests/`, `data/`, `docs/`, `learning_exercises/`)_
+
+☐ Uploaded the completed project files to GitHub _(not done yet — see note below)_
 
 # What success looks like after 30 days
 
 At the end of this month, you should be able to explain and demonstrate the following:
 
-| Capability              | Evidence you can show                                     |
-|-------------------------|-----------------------------------------------------------|
-| Python fundamentals     | You independently wrote functions, loops and dictionaries |
-| Data preparation        | You created and analyzed a 30-case CSV dataset            |
-| AI evaluation metrics   | You implemented exact-match and completeness scoring      |
-| Error analysis          | You produced a report identifying incorrect responses     |
-| Automated testing       | You wrote and executed pytest tests                       |
-| Model comparison        | You compared two simulated AI response versions           |
-| Technical documentation | You documented your methodology and limitations on GitHub |
+| Capability                    | Evidence you can show                                           |
+|--------------------------------|------------------------------------------------------------------|
+| Python fundamentals           | You independently wrote functions, loops and dictionaries        |
+| Data preparation              | You created and analyzed a 30-case CSV dataset                   |
+| AI evaluation metrics         | You implemented exact-match and completeness scoring             |
+| Error analysis                | You produced a report identifying incorrect responses            |
+| Automated testing             | You wrote and executed pytest tests                               |
+| SME clinical verdict scoring  | You judged AI accuracy/completeness yourself and reported TP/FP/FN/TN, precision, recall, F1 for the model |
+| Technical documentation       | You documented your methodology and limitations on GitHub        |
 
 You will not yet be ready for a typical AI Evaluation Engineer job after one month. But you will have completed the foundation needed for the next phase: RAG evaluation, LLM-as-judge methods, statistical validation and more advanced automated evaluation pipelines.
 
-# Week 5 — Learn semantic/embedding-based evaluation (optional extension)
+# Clinical-AI-Evaluation 2.0 (future project)
 
-This week is **not part of the core 30-day plan** — it's an optional next step once Weeks 1–4 are finished, for when exact-match and completeness scoring start to feel limiting (as seen with near-miss cases like CASE037: expected `"2 weeks"`, AI said `"14 days"` — semantically identical, but marked incorrect by exact-match).
-
-Weekly objective: measure whether two pieces of text *mean* the same thing, not just whether the characters match.
-
-## Task 1. Understand what an embedding is (no code yet)
-
-Recommended time: 30 minutes
-
-An embedding is a list of numbers that represents the *meaning* of a piece of text, produced by a pre-trained language model. Texts with similar meaning produce similar lists of numbers, even if the words themselves are completely different (e.g., `"2 weeks"` and `"14 days"`).
-
-You are not training this model yourself — you're using one that's already been trained, the same way `pd.read_csv()` uses code someone else already wrote.
-
-## Task 2. Install a model and generate your first embeddings
-
-Recommended time: 45 minutes
-
-Install the library:
-
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>pip install sentence-transformers scikit-learn</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-Create `semantic_demo.py`:
-
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>from sentence_transformers import SentenceTransformer</p>
-<p>model = SentenceTransformer("all-MiniLM-L6-v2")</p>
-<p>vector = model.encode("2 weeks")</p>
-<p>print(vector)</p>
-<p>print("Length of the vector:", len(vector))</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-You should see a long list of numbers printed. That list is the model's numeric representation of the meaning of `"2 weeks"`. Don't worry about interpreting the individual numbers — what matters is that similar meanings produce similar lists.
-
-## Task 3. Measure similarity between two pieces of text
-
-Recommended time: 45 minutes
-
-Add cosine similarity, a standard way to measure how close two vectors are (1.0 = identical meaning, 0.0 = unrelated):
-
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>from sklearn.metrics.pairwise import cosine_similarity</p>
-<p>expected_vec = model.encode("2 weeks")</p>
-<p>actual_vec = model.encode("14 days")</p>
-<p>similarity = cosine_similarity([expected_vec], [actual_vec])[0][0]</p>
-<p>print("Similarity:", round(similarity, 3))</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-Try this with a few pairs you expect to be similar (`"2 weeks"` / `"14 days"`) and a few you expect to be unrelated (`"2 weeks"` / `"Hypertension"`). Note the similarity scores for each, to build intuition for what "high" vs. "low" similarity looks like before setting a threshold.
-
-## Task 4. Build a semantic_match() function and test it on your near-miss cases
-
-Recommended time: 90 minutes
-
-Add to `evaluation_metrics.py`:
-
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>def semantic_match(expected, actual, model, threshold=0.8):</p>
-<p>expected_vec = model.encode(expected)</p>
-<p>actual_vec = model.encode(actual)</p>
-<p>similarity = cosine_similarity(</p>
-<p>[expected_vec], [actual_vec]</p>
-<p>)[0][0]</p>
-<p>return similarity >= threshold, similarity</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-Run this against your near-miss cases (CASE031–CASE050) from `clinical_cases.csv`, alongside your existing `exact_match()` results. For each near-miss case, record: exact-match result, completeness result (where applicable), and semantic-match result side by side.
-
-Expect some disagreement between the metrics — that disagreement is the point. Also expect semantic_match() to occasionally be *wrong* in the other direction (marking something similar when it shouldn't be) — picking a good threshold always involves a tradeoff, the same false-positive/false-negative tradeoff from Week 3's precision/recall discussion.
-
-## Task 5. Write a comparison reflection
-
-Recommended time: 30 minutes
-
-In `notes.md` or a comment at the top of your semantic evaluation script, write 3–5 sentences comparing exact-match, completeness, and semantic-match on your near-miss cases: which near-misses did semantic-match fix that exact-match couldn't? Did it introduce any new mistakes? What threshold did you settle on, and why?
-
-## Task 6 (optional, advanced). Evaluate your metrics themselves with TP/FP/FN/TN
-
-Recommended time: 60 minutes
-
-Precision, recall, and F1 (Week 3, Task 1) only make sense for a true binary Yes/No condition. Your clinical cases aren't naturally binary — so you don't compute TP/FP/FN/TN directly on the 50 cases. Instead, you can apply that framework to a more advanced question: **how good is each of your evaluation metrics at correctly judging "is this response right"?**
-
-To do this, you need a ground truth that isn't just "is the text identical" — your own human judgment:
-
-1. For each of CASE031–CASE050, manually decide: is the AI response *actually* correct in real life, regardless of exact wording? Record this as a new `human_judged_correct` column (True/False).
-2. For each metric (`exact_match`, `completeness` where applicable, `semantic_match`), compare its True/False prediction against your `human_judged_correct` column:
-   - **TP** — metric says correct, you agree it's correct
-   - **FP** — metric says correct, but you judged it incorrect
-   - **FN** — metric says incorrect, but you judged it correct (e.g., CASE037: `"2 weeks"` vs. `"14 days"` — `exact_match()` wrongly rejects a response that's actually right)
-   - **TN** — metric says incorrect, you agree it's incorrect
-3. Calculate precision, recall, and F1 for each metric using the same formulas from Week 3, Task 1.
-
-Compare the three metrics' FN counts specifically. You should see `semantic_match()` have noticeably fewer false negatives than `exact_match()`, since that's exactly the failure mode it was designed to fix. This is a legitimate, portfolio-worthy way to demonstrate "I didn't just build an evaluation metric, I evaluated how good my evaluation metric is" — a step beyond what most beginner projects attempt.
-
-**Week 5 completion criteria**
-
-☐ Explained what an embedding is, in your own words
-
-☐ Installed `sentence-transformers` and generated an embedding for a sample piece of text
-
-☐ Computed cosine similarity for at least one similar pair and one unrelated pair
-
-☐ Implemented `semantic_match()` and ran it against the near-miss cases
-
-☐ Compared exact-match, completeness, and semantic-match results side by side
-
-☐ Documented the comparison and chosen similarity threshold
-
-☐ (Optional) Manually judged correctness for the near-miss cases and calculated precision/recall/F1 for each metric
+The optional "Week 5 — semantic/embedding-based evaluation" extension that used to live here has been moved out of this 30-day roadmap. **Clinical-AI-Evaluation 1.0** (this project) ends at Week 4. Semantic/embedding evaluation, along with the broader goal of automating this evaluation process so it works across much larger datasets, is now the starting point for the next project, **Clinical-AI-Evaluation 2.0** — see [clinical-ai-evaluation-2.0-backlog.md](./docs/clinical-ai-evaluation-2.0-backlog.md).
 
 ## Your next action today
 

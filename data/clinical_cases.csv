@@ -1,0 +1,53 @@
+case_id,category,expected,ai_response
+CASE001,Diagnosis,Hypertension,Hypertension
+CASE002,Diagnosis,Diabetes,Asthma
+CASE003,Diagnosis,Pneumonia,Pneumonia
+CASE004,Diagnosis,Asthma,Asthma
+CASE005,Diagnosis,Diabetes,Hypertension
+CASE006,Medication,Metformin,Metformin
+CASE007,Allergy,Penicillin,No allergy
+CASE008,Follow-up,2 weeks,2 weeks
+CASE009,Diagnosis,Migraine,Migraine
+CASE010,Medication,Lisinopril,Lisinopril
+CASE011,Allergy,Latex,Latex
+CASE012,Follow-up,1 month,2 weeks
+CASE013,Diagnosis,Bronchitis,Pneumonia
+CASE014,Medication,Amoxicillin,Amoxicillin
+CASE015,Allergy,Shellfish,No allergy
+CASE016,Follow-up,3 days,3 days
+CASE017,Diagnosis,Gastritis,Gastritis
+CASE018,Medication,Ibuprofen,Acetaminophen
+CASE019,Allergy,Peanuts,Peanuts
+CASE020,Follow-up,6 weeks,6 weeks
+CASE021,Diagnosis,Anemia,Anemia
+CASE022,Medication,Atorvastatin,Atorvastatin
+CASE023,Allergy,No known allergies,No known allergies
+CASE024,Follow-up,1 week,1 month
+CASE025,Diagnosis,Sinusitis,Sinusitis
+CASE026,Medication,Levothyroxine,Levothyroxine
+CASE027,Allergy,Sulfa drugs,No allergy
+CASE028,Follow-up,2 months,2 months
+CASE029,Diagnosis,Migraine,Sinusitis
+CASE030,Medication,Omeprazole,Omeprazole
+CASE031,Diagnosis,Hypertension,hypertension
+CASE032,Diagnosis,Type 2 Diabetes,Diabetes
+CASE033,Medication,Metformin 500mg,Metformin
+CASE034,Medication,Albuterol,Albuterol inhaler
+CASE035,Allergy,Penicillin,Penicillin allergy
+CASE036,Allergy,No known allergies,NKDA
+CASE037,Follow-up,2 weeks,14 days
+CASE038,Follow-up,1 month,4 weeks
+CASE039,Diagnosis,Myocardial Infarction,Heart attack
+CASE040,Diagnosis,Upper Respiratory Infection,URI
+CASE041,Medication,Hydrochlorothiazide,HCTZ
+CASE042,Allergy,Latex,Latex gloves
+CASE043,Follow-up,3 days,72 hours
+CASE044,Diagnosis,Asthma,Asthma exacerbation
+CASE045,Medication,Levothyroxine 50mcg,Levothyroxine
+CASE046,Allergy,Shellfish,Shellfish and peanuts
+CASE047,Diagnosis,Pneumonia,Pneumonia
+CASE048,Medication,Amoxicillin 500mg,Amoxicillin 500mg
+CASE049,Follow-up,2 weeks,2 weeks
+CASE050,Diagnosis,Bronchitis,Bronchitis
+
+

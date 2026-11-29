@@ -1,0 +1,26 @@
+case_id,category,expected,ai_response,is_correct,correct_normalized,human_says_correct,metric_verdict,AI_error_type
+CASE002,Diagnosis,Diabetes,Asthma,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE005,Diagnosis,Diabetes,Hypertension,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE007,Allergy,Penicillin,No allergy,False,False,False,False negative,Omission (finding); Inaccuracy
+CASE012,Follow-up,1 month,2 weeks,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE013,Diagnosis,Bronchitis,Pneumonia,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE015,Allergy,Shellfish,No allergy,False,False,False,False negative,Omission (finding); Inaccuracy
+CASE018,Medication,Ibuprofen,Acetaminophen,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE024,Follow-up,1 week,1 month,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE027,Allergy,Sulfa drugs,No allergy,False,False,False,False negative,Omission (finding); Inaccuracy
+CASE029,Diagnosis,Migraine,Sinusitis,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE032,Diagnosis,Type 2 Diabetes,Diabetes,False,False,True,True positive,Omission (detail)
+CASE033,Medication,Metformin 500mg,Metformin,False,False,True,True positive,Omission (detail)
+CASE034,Medication,Albuterol,Albuterol inhaler,False,False,True,True positive,Terminology variation
+CASE035,Allergy,Penicillin,Penicillin allergy,False,False,True,True positive,Terminology variation
+CASE036,Allergy,No known allergies,NKDA,False,False,True,True negative,Terminology variation
+CASE037,Follow-up,2 weeks,14 days,False,False,True,True positive,Unit of measurement variation
+CASE038,Follow-up,1 month,4 weeks,False,False,True,True positive,Unit of measurement variation
+CASE039,Diagnosis,Myocardial Infarction,Heart attack,False,False,True,True positive,Terminology variation
+CASE040,Diagnosis,Upper Respiratory Infection,URI,False,False,True,True positive,Terminology variation
+CASE041,Medication,Hydrochlorothiazide,HCTZ,False,False,True,True positive,Terminology variation
+CASE042,Allergy,Latex,Latex gloves,False,False,True,True positive,Terminology variation
+CASE043,Follow-up,3 days,72 hours,False,False,True,True positive,Unit of measurement variation
+CASE044,Diagnosis,Asthma,Asthma exacerbation,False,False,True,True positive,Terminology variation
+CASE045,Medication,Levothyroxine 50mcg,Levothyroxine,False,False,True,True positive,Omission (detail)
+CASE046,Allergy,Shellfish,Shellfish and peanuts,False,False,False,False positive,Hallucination

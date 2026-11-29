@@ -1,4 +1,2 @@
-clinical_cases.csv
-error_report.csv
-error_summary.csv
 __pycache__/
+.pytest_cache/

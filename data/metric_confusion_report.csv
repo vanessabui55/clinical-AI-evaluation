@@ -1,0 +1,51 @@
+case_id,category,expected,ai_response,is_correct,correct_normalized,human_says_correct,metric_verdict,AI_error_type
+CASE001,Diagnosis,Hypertension,Hypertension,True,True,True,True positive,
+CASE002,Diagnosis,Diabetes,Asthma,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE003,Diagnosis,Pneumonia,Pneumonia,True,True,True,True positive,
+CASE004,Diagnosis,Asthma,Asthma,True,True,True,True positive,
+CASE005,Diagnosis,Diabetes,Hypertension,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE006,Medication,Metformin,Metformin,True,True,True,True positive,
+CASE007,Allergy,Penicillin,No allergy,False,False,False,False negative,Omission (finding); Inaccuracy
+CASE008,Follow-up,2 weeks,2 weeks,True,True,True,True positive,
+CASE009,Diagnosis,Migraine,Migraine,True,True,True,True positive,
+CASE010,Medication,Lisinopril,Lisinopril,True,True,True,True positive,
+CASE011,Allergy,Latex,Latex,True,True,True,True positive,
+CASE012,Follow-up,1 month,2 weeks,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE013,Diagnosis,Bronchitis,Pneumonia,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE014,Medication,Amoxicillin,Amoxicillin,True,True,True,True positive,
+CASE015,Allergy,Shellfish,No allergy,False,False,False,False negative,Omission (finding); Inaccuracy
+CASE016,Follow-up,3 days,3 days,True,True,True,True positive,
+CASE017,Diagnosis,Gastritis,Gastritis,True,True,True,True positive,
+CASE018,Medication,Ibuprofen,Acetaminophen,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE019,Allergy,Peanuts,Peanuts,True,True,True,True positive,
+CASE020,Follow-up,6 weeks,6 weeks,True,True,True,True positive,
+CASE021,Diagnosis,Anemia,Anemia,True,True,True,True positive,
+CASE022,Medication,Atorvastatin,Atorvastatin,True,True,True,True positive,
+CASE023,Allergy,No known allergies,No known allergies,True,True,True,True negative,
+CASE024,Follow-up,1 week,1 month,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE025,Diagnosis,Sinusitis,Sinusitis,True,True,True,True positive,
+CASE026,Medication,Levothyroxine,Levothyroxine,True,True,True,True positive,
+CASE027,Allergy,Sulfa drugs,No allergy,False,False,False,False negative,Omission (finding); Inaccuracy
+CASE028,Follow-up,2 months,2 months,True,True,True,True positive,
+CASE029,Diagnosis,Migraine,Sinusitis,False,False,False,False negative & False positive,Omission (finding); Inaccuracy
+CASE030,Medication,Omeprazole,Omeprazole,True,True,True,True positive,
+CASE031,Diagnosis,Hypertension,hypertension,False,True,True,True positive,
+CASE032,Diagnosis,Type 2 Diabetes,Diabetes,False,False,True,True positive,Omission (detail)
+CASE033,Medication,Metformin 500mg,Metformin,False,False,True,True positive,Omission (detail)
+CASE034,Medication,Albuterol,Albuterol inhaler,False,False,True,True positive,Terminology variation
+CASE035,Allergy,Penicillin,Penicillin allergy,False,False,True,True positive,Terminology variation
+CASE036,Allergy,No known allergies,NKDA,False,False,True,True negative,Terminology variation
+CASE037,Follow-up,2 weeks,14 days,False,False,True,True positive,Unit of measurement variation
+CASE038,Follow-up,1 month,4 weeks,False,False,True,True positive,Unit of measurement variation
+CASE039,Diagnosis,Myocardial Infarction,Heart attack,False,False,True,True positive,Terminology variation
+CASE040,Diagnosis,Upper Respiratory Infection,URI,False,False,True,True positive,Terminology variation
+CASE041,Medication,Hydrochlorothiazide,HCTZ,False,False,True,True positive,Terminology variation
+CASE042,Allergy,Latex,Latex gloves,False,False,True,True positive,Terminology variation
+CASE043,Follow-up,3 days,72 hours,False,False,True,True positive,Unit of measurement variation
+CASE044,Diagnosis,Asthma,Asthma exacerbation,False,False,True,True positive,Terminology variation
+CASE045,Medication,Levothyroxine 50mcg,Levothyroxine,False,False,True,True positive,Omission (detail)
+CASE046,Allergy,Shellfish,Shellfish and peanuts,False,False,False,False positive,Hallucination
+CASE047,Diagnosis,Pneumonia,Pneumonia,True,True,True,True positive,
+CASE048,Medication,Amoxicillin 500mg,Amoxicillin 500mg,True,True,True,True positive,
+CASE049,Follow-up,2 weeks,2 weeks,True,True,True,True positive,
+CASE050,Diagnosis,Bronchitis,Bronchitis,True,True,True,True positive,

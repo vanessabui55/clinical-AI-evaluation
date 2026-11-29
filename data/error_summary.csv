@@ -1,0 +1,26 @@
+SME Clinical Verdict Metrics (my own judgment of AI accuracy and completeness)
+metric,value
+Accuracy,78.00%
+Precision,82.22%
+Recall,78.72%
+F1 score,80.43%
+True Positives (TP),37
+False Positives (FP),8
+False Negatives (FN),10
+True Negatives (TN),2
+
+Errors by Category
+category,count
+Allergy,7
+Diagnosis,8
+Follow-up,5
+Medication,5
+
+Errors by AI_error_type (a case may be tagged with more than one type, so percentages don't sum to 100%)
+AI_error_type,count,percentage
+Hallucination,1,4.00%
+Inaccuracy,10,40.00%
+Omission (detail),3,12.00%
+Omission (finding),10,40.00%
+Terminology variation,8,32.00%
+Unit of measurement variation,3,12.00%

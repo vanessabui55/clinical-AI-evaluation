@@ -27,6 +27,11 @@ subfolders.
 **Current recommendation for my project:** keep everything in one folder —
 no change needed right now.
 
+**Update (Week 4):** the project did eventually grow enough to justify this —
+it's now split into `src/`, `tests/`, `data/`, `docs/`, and `learning_exercises/`
+subfolders. `analyze_cases.py` (in `src/`) uses exactly this `script_dir` +
+relative-subfolder pattern to find `data/clinical_cases.csv` one level up.
+
 **If I ever split them into a `data/` subfolder, the code would change like this:**
 
 ```
@@ -870,3 +875,43 @@ since the data is fictional/synthetic.
 **Memorable rule:** a rename of a shared column (or file) is never "just a
 rename" — always check what else in the project depends on the old name
 before changing it, and update everything in the same step.
+
+### 🪄 Q17: What's the actual line between "Inaccuracy" and "Hallucination" in `AI_error_type`?
+
+**Short answer:** it comes down to one question — **is the correct/expected
+value still present in the AI's answer, with something extra added on top,
+or is it gone entirely, replaced by something else?**
+
+| | Inaccuracy | Hallucination |
+|---|---|---|
+| Is the true answer still there? | **No** — it's gone, replaced | **Yes** — fully intact |
+| What happened? | A wrong value stands **in place of** the correct one | An unconfirmed extra fact is **added on top of** the correct one |
+| Example | CASE018: expected "Ibuprofen," AI said "Acetaminophen" — Ibuprofen is nowhere in the response, a different drug took its place | CASE046: expected "Shellfish," AI said "Shellfish **and peanuts**" — Shellfish survived intact, "peanuts" is pure addition |
+
+- **Inaccuracy = substitution or denial.** The truth is *missing*, and a
+  wrong value (or an outright "no") occupies its place. This is why
+  Inaccuracy is always paired with `Omission (finding)` in my
+  `AI_error_type` tags — losing the truth and stating a falsehood are the
+  same event, happening together.
+- **Hallucination = pure addition.** The truth is *preserved*, nothing is
+  missing, but something unverified got tacked on. That's why CASE046 has
+  no `Omission` tag at all — nothing was dropped.
+
+**Why the line matters clinically:** a substitution/denial is a
+**completeness + correctness failure** (the real information is lost *and*
+a wrong one is asserted instead), while a hallucination is a
+**correctness-only failure caused by excess** — the AI gave everything it
+needed to, plus something invented that didn't belong. Arguably the riskier
+failure mode, since a clinician might act on the fabricated addition
+without ever noticing the core answer was actually fine.
+
+**Edge case to remember if I add more cases later:** the discriminator is
+"was it added vs. substituted," not "was it wrong." If the AI ever adds an
+extra fact that is itself also definitively false (not just unconfirmed),
+that's still Hallucination in this scheme, not Inaccuracy — because
+something new was *added*, nothing true was *replaced*.
+
+**Memorable rule:** Inaccuracy = the truth is gone and something wrong took
+its seat. Hallucination = the truth is still sitting there, something
+uninvited just pulled up a chair next to it.
+
